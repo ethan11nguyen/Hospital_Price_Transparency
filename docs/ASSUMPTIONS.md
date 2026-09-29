@@ -13,3 +13,54 @@ even though they are identical, to keep the origin clear
 ## 2026-09-29 - Header formatting (vs. CMS V3.0.0 tall template):
 5 headers deviate from the template. `standard_charge| gross`, `| discounted_cash`, `| min`, and `| max` have a space after the pipe (the template has none), and `Count` is capitalized (the template uses `count`). All other headers match. Source: documentation/CSV/templates/V3.0.0_Tall_CSV_Format_Template.csv, CMSgov/hospital-price-transparency.
 
+## 2026-09-29 — Environment and stack
+Conda env `zsfg` from conda-forge (Python 3.11, pandas 3.0, duckdb). DuckDB instead of
+PostgreSQL for now: single-file, no server, anyone can clone and run. SQL is
+Postgres-compatible, so moving to Postgres later is cheap if the project needs
+a multi-user backend.
+
+## 2026-09-29 — Read every field as text first
+Charges are loaded with dtype=str and keep_default_na=False. Nothing is
+converted automatically: codes keep leading zeros, and blank cells stay "" so
+that blank and "0" remain distinguishable. Conversion happens only in explicit
+cleaning steps.
+
+## 2026-09-29 — Normalize column headers on load
+ZSFG's headers deviate from the CMS V3.0.0 template (see data-quality report).
+All headers are normalized on read: whitespace around "|" stripped, then
+lowercased. Every hospital loads into the same column names regardless of its
+formatting. Headers are then renamed to SQL-friendly names in the database
+(e.g. standard_charge|gross -> gross_charge).
+
+## 2026-09-29 — Numeric conversion fails loudly
+Price columns are converted to numbers, but any non-blank value that isn't a
+clean number stops the loader with examples, instead of silently becoming
+missing (pd.to_numeric errors="coerce" alone would hide bad values).
+
+## 2026-09-29 — Codes stored by type, not slot
+Codes are moved into their own table (file_id, charge_id, slot, code,
+code_type). Queries filter on code_type, never slot position, because the
+template doesn't fix which slot holds which code type.
+
+## 2026-09-29 — Database is rebuilt from raw
+data/processed/mrf.duckdb is rebuilt from data/raw/ on every run and never
+edited by hand.
+
+## 2026-09-29 — Ignore published min/max
+ZSFG's standard_charge|max equals the gross charge on 14,304 of 14,320 rows,
+and min exceeds max on 1,035 rows. Negotiated ranges will be computed from
+negotiated_dollar across payers instead of using these columns.
+
+## 2026-09-29 — Negotiated dollar is the primary price
+negotiated_dollar is populated on 100% of ZSFG rows; median is populated on
+only 50%. The negotiated dollar is shown as the primary figure, with the median
+beside it only where it exists. The two are never mixed across hospitals.
+
+## Open questions
+- Revenue codes appear both with and without a leading zero (71 codes).
+  Plan: left-pad to 4 digits. Not implemented yet.
+- ZSFG has maternity component lines (C-section time, labor per hour,
+  L&D room per diem) beyond "HC Non C-Section Procedures." Ask Stephen whether
+  these were excluded on purpose.
+- 288 slot-1 codes labeled LOCAL look like CPT codes. Needs spot-checking
+  before reclassifying.

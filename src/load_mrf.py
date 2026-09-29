@@ -1,6 +1,7 @@
-"""Load a hospital price-transparency MRF (CMS v3.0 CSV template).
+"""Load a hospital price-transparency MRF (CMS v3.0 CSV tall template).
 
-Part 1: read the file faithfully -- no type conversion or cleaning yet.
+Part 1: read the file faithfully (all text, blanks kept as "").
+Part 2: normalize headers, convert numeric columns, add a count confidence band.
 """
 from pathlib import Path
 
@@ -8,6 +9,21 @@ import pandas as pd
 
 RAW_FILE = Path("data/raw/zsfg_mrf_downloaded_2026-09-21.csv")
 
+# Column names AFTER normalization (these match the CMS template spelling)
+NUMERIC_COLUMNS = [
+    "standard_charge|gross",
+    "standard_charge|discounted_cash",
+    "standard_charge|negotiated_dollar",
+    "standard_charge|negotiated_percentage",
+    "standard_charge|min",
+    "standard_charge|max",
+    "median_amount",
+    "10th_percentile",
+    "90th_percentile",
+]
+
+
+# ---------- Part 1: faithful read ----------
 
 def read_metadata(path):
     """Rows 1-2: file-level info (hospital name, last_updated_on, ...)."""
@@ -20,16 +36,54 @@ def read_charges(path):
     return pd.read_csv(path, skiprows=2, dtype=str, keep_default_na=False)
 
 
+# ---------- Part 2: cleaning ----------
+
+def normalize_header(name):
+    """'standard_charge| gross' -> 'standard_charge|gross', 'Count' -> 'count'."""
+    parts = [part.strip() for part in name.split("|")]
+    return "|".join(parts).lower()
+
+
+def to_number(series, column):
+    """Convert text to numbers. Blanks become missing; anything else that
+    isn't a clean number stops the program instead of being silently dropped."""
+    is_blank = series.str.strip() == ""
+    numbers = pd.to_numeric(series.where(~is_blank), errors="coerce")
+    failed = ~is_blank & numbers.isna()
+    if failed.any():
+        examples = list(series[failed].unique()[:5])
+        raise ValueError(f"{column}: {failed.sum()} values are not clean numbers, e.g. {examples}")
+    return numbers
+
+
+def count_band(raw):
+    """CMS allows '0', '1 through 10', or whole numbers >= 11 (blank also allowed)."""
+    raw = raw.strip()
+    if raw in ("", "0"):
+        return "none"
+    if raw == "1 through 10":
+        return "few"
+    if raw.isdigit() and int(raw) >= 11:
+        return "many"
+    return "invalid"
+
+
+def clean_charges(raw):
+    charges = raw.rename(columns=normalize_header)
+    for column in NUMERIC_COLUMNS:
+        charges[column] = to_number(charges[column], column)
+    charges["count_band"] = charges["count"].map(count_band)
+    return charges
+
+
 if __name__ == "__main__":
     meta = read_metadata(RAW_FILE)
-    charges = read_charges(RAW_FILE)
+    charges = clean_charges(read_charges(RAW_FILE))
 
-    print("=== Metadata ===")
-    for key, value in meta.items():
-        print(f"{key[:60]}: {value}")
-
-    print("\n=== Charges ===")
-    print("shape:", charges.shape)
-    print("columns:", list(charges.columns))
-    print("\nCount values (raw):")
-    print(charges["Count"].value_counts().head(8))
+    print("Hospital:", meta["hospital_name"])
+    print("Last updated:", meta["last_updated_on"], "| version:", meta["version"])
+    print("Shape:", charges.shape)
+    print("\nNon-missing values per numeric column:")
+    print(charges[NUMERIC_COLUMNS].notna().sum())
+    print("\nCount confidence bands:")
+    print(charges["count_band"].value_counts())

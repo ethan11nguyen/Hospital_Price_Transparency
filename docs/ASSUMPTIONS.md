@@ -1,4 +1,4 @@
-# Assumtions & Decisions Log
+# Assumptions & Decisions Log
 
 ## 2026-09-21 — File freshness check
 Verified via MD5 hash (not just the last_updated_on field) that ZSFG's

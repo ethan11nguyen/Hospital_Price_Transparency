@@ -56,6 +56,17 @@ negotiated_dollar is populated on 100% of ZSFG rows; median is populated on
 only 50%. The negotiated dollar is shown as the primary figure, with the median
 beside it only where it exists. The two are never mixed across hospitals.
 
+## 2026-09-29 — Data source
+ZSFG MRF downloaded 2026-09-21 from the hospital's Billing Assistance page:
+https://sanfranciscogeneralhospitalfou.box.com/shared/static/bj0pj6iqcpc6bmb4yp7kobuz772j0jtl.csv
+Raw files are gitignored, so this entry is the record of where they came from.
+
+## 2026-09-29 — Count confidence bands
+Raw count is kept as-is; count_band is added: none (0 or blank), few
+("1 through 10"), many (11+), invalid (anything else). Blank and "0" are both
+"none" even though ZSFG documents them differently (only "0" rows carry a
+"no reimbursement in prior 12 months" note).
+
 ## Open questions
 - Revenue codes appear both with and without a leading zero (71 codes).
   Plan: left-pad to 4 digits. Not implemented yet.

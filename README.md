@@ -15,21 +15,16 @@ Final loader must be able to reshape wide into tall, and anything it doesn't rec
 should stop it with a clear error rather than a quiet guess.
 
 ## How it works
+
+```mermaid
+flowchart TD
+    A["Hospital CSV<br/>data/raw/"] --> B["load_mrf.py<br/>read · fix headers · convert prices · label count"]
+    B --> C["build_db.py<br/>files · charges · codes"]
+    C --> D[("mrf.duckdb<br/>data/processed/")]
+    D --> E["docs/data_quality/zsfg.md<br/>what the data says"]
+    D --> F["docs/ASSUMPTIONS.md<br/>what you decided"]
 ```
-Hospital's CSV                       (data/raw/)
-     │
-     ▼
-load_mrf.py   read faithfully → fix headers → convert prices → label count
-     │
-     ▼
-build_db.py   split into 3 tables (files, charges, codes) → DuckDB
-     │
-     ▼
-mrf.duckdb    one database you can query with SQL      (data/processed/)
-     │
-     ▼
-zsfg.md       what the data says   +   ASSUMPTIONS.md  what you decided
-```
+
 # Run it
 
 Requires conda. From the project root:

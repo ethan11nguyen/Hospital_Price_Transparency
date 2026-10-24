@@ -25,7 +25,7 @@ flowchart TD
     D --> F["docs/ASSUMPTIONS.md<br/>what you decided"]
 ```
 
-# Run it
+## Run it
 
 Requires conda. From the project root:
 

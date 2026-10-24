@@ -15,6 +15,7 @@ Final loader must be able to reshape wide into tall, and anything it doesn't rec
 should stop it with a clear error rather than a quiet guess.
 
 ## How it works
+```
 Hospital's CSV                       (data/raw/)
      │
      ▼
@@ -28,7 +29,7 @@ mrf.duckdb    one database you can query with SQL      (data/processed/)
      │
      ▼
 zsfg.md       what the data says   +   ASSUMPTIONS.md  what you decided
-
+```
 # Run it
 
 Requires conda. From the project root:

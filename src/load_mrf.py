@@ -4,10 +4,11 @@ Part 1: read the file faithfully (all text, blanks kept as "").
 Part 2: normalize headers, convert numeric columns, add a count confidence band.
 """
 from pathlib import Path
+import sys
 
 import pandas as pd
 
-RAW_FILE = Path("data/raw/zsfg_mrf_downloaded_2026-09-21.csv")
+DEFAULT_FILE = Path("data/raw/zsfg_mrf_downloaded_2026-09-21.csv")
 
 # Column names AFTER normalization (these match the CMS template spelling)
 NUMERIC_COLUMNS = [
@@ -77,8 +78,11 @@ def clean_charges(raw):
 
 
 if __name__ == "__main__":
-    meta = read_metadata(RAW_FILE)
-    charges = clean_charges(read_charges(RAW_FILE))
+    path = Path(sys.argv[1]) if len(sys.argv) > 1 else DEFAULT_FILE
+    print("File:", path)
+
+    meta = read_metadata(path)
+    charges = clean_charges(read_charges(path))
 
     print("Hospital:", meta["hospital_name"])
     print("Last updated:", meta["last_updated_on"], "| version:", meta["version"])

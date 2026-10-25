@@ -67,9 +67,57 @@ Raw count is kept as-is; count_band is added: none (0 or blank), few
 "none" even though ZSFG documents them differently (only "0" rows carry a
 "no reimbursement in prior 12 months" note).
 
+## 2026-10-25 — Template version is current
+v3.0.0 is the current CMS template. Checked: CMSgov/hospital-price-transparency
+(CSV folder last changed ~11 months ago, README ~9 months ago), CMS HPT page
+(CY2026 requirements enforced from 2026-04-01), CY2027 OPPS proposed rule
+(request for information only, no template change). Recheck after the CY2027
+OPPS final rule (expected ~Nov 2026).
+
+## 2026-10-25 — Correction: header formatting is allowed (revises 2026-09-29)
+The 9/29 entry called ZSFG's headers deviations. The CMS data dictionary says
+spaces around pipes and capitalization differences do not generate a
+deficiency. ZSFG also has two columns not in the template: billing_class (an
+optional element CMS defines) and contract_internal (hospital-created, which
+CMS permits). Header normalization stays, for consistency across hospitals.
+Columns are read by name, so ZSFG's different column order doesn't matter.
+
+## 2026-10-25 — What ZSFG's min/max contain (refines 2026-09-29)
+CMS defines min/max per item, across all payers' negotiated dollar amounts.
+ZSFG instead fills them per row: max = the row's own gross charge (14,304
+rows; the other 16 are per diem rows where max = the row's negotiated rate);
+min = the row's own negotiated rate (13,523 rows) or its gross (797 rows).
+Published max matches the true max across payers on only 16 of 14,320 rows.
+Decision unchanged: compute ranges from negotiated_dollar.
+
+## 2026-10-25 — Median coverage is not a gap (refines 2026-09-29)
+CMS requires median/percentiles/count only when the rate is a percentage or
+algorithm. All 83 ZSFG percentage rows have a count and median. Blank medians
+on dollar-rate rows are allowed. Negotiated dollar stays the primary figure.
+
+## 2026-10-25 — Delivery comparison tiers
+Tier 1 = code type MS-DRG or APR-DRG + methodology "case rate" + setting
+inpatient. Tier 2 = methodology "per diem" × expected length of stay.
+Tier 3 = itemized revenue-code lines (0722, 012x, 017x), labeled as an
+approximation. Tier 4 = gross + cash only. Code type "DRG" (no grouper named)
+and any MS-DRG vs. APR-DRG pairing are treated as "cannot compare."
+
+## 2026-10-25 — DRG code check (partial)
+FY2027 IPPS final rule lists MS-DRG changes for MDCs 04, 05, 08, 10, 11, 12,
+13, 25; not MDC 14 (pregnancy), so 783–788, 805–807, 795 likely unchanged.
+Medi-Cal used APR-DRG v42.0 for admissions 7/1/2025–6/30/2026. Not yet
+confirmed against the FY2027 definitions manual or the current DHCS version.
+
 ## Open questions
 - Revenue codes appear both with and without a leading zero (71 codes).
   Plan: left-pad to 4 digits. Not implemented yet.
+- Valid values are case-insensitive per CMS. Plan: uppercase code types and
+  lowercase methodology and setting on load. Not implemented yet.
+- last_updated_on may be ISO (YYYY-MM-DD) or M/D/YYYY; both are accepted.
+  Plan: parse both into a date. Not implemented yet.
+- Confirm delivery DRGs in the FY2027 MS-DRG definitions manual, including
+  whether other vaginal-delivery MS-DRGs (768, 796–798) should count, and the
+  Medi-Cal APR-DRG version for the current fiscal year.
 - ZSFG has maternity component lines (C-section time, labor per hour,
   L&D room per diem) beyond "HC Non C-Section Procedures." Ask Stephen whether
   these were excluded on purpose.

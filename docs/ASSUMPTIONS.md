@@ -108,11 +108,15 @@ FY2027 IPPS final rule lists MS-DRG changes for MDCs 04, 05, 08, 10, 11, 12,
 Medi-Cal used APR-DRG v42.0 for admissions 7/1/2025–6/30/2026. Not yet
 confirmed against the FY2027 definitions manual or the current DHCS version.
 
+## 2026-10-26 — Normalize valid values on load
+CMS treats valid values as case-insensitive. Code type columns are stripped
+and uppercased (CPT, MS-DRG); setting, methodology and billing_class are
+stripped and lowercased (inpatient, case rate). Codes themselves are not
+changed. Resolves the open question from 2026-10-25.
+
 ## Open questions
 - Revenue codes appear both with and without a leading zero (71 codes).
   Plan: left-pad to 4 digits. Not implemented yet.
-- Valid values are case-insensitive per CMS. Plan: uppercase code types and
-  lowercase methodology and setting on load. Not implemented yet.
 - last_updated_on may be ISO (YYYY-MM-DD) or M/D/YYYY; both are accepted.
   Plan: parse both into a date. Not implemented yet.
 - Confirm delivery DRGs in the FY2027 MS-DRG definitions manual, including

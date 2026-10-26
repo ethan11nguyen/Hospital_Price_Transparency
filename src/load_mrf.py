@@ -68,9 +68,23 @@ def count_band(raw):
         return "many"
     return "invalid"
 
+def normalize_values(charges):
+    """Valid values are case-insensitive per CMS; store them the way the
+    data dictionary spells them. Codes themselves are left untouched."""
+    type_columns = [c for c in charges.columns
+                    if c.startswith("code|") and c.endswith("|type")]
+    for column in type_columns:
+        charges[column] = charges[column].str.strip().str.upper()
+
+    for column in ["setting", "standard_charge|methodology", "billing_class"]:
+        if column in charges.columns:
+            charges[column] = charges[column].str.strip().str.lower()
+    return charges
+
 
 def clean_charges(raw):
     charges = raw.rename(columns=normalize_header)
+    charges = normalize_values(charges)
     for column in NUMERIC_COLUMNS:
         charges[column] = to_number(charges[column], column)
     charges["count_band"] = charges["count"].map(count_band)
@@ -91,3 +105,9 @@ if __name__ == "__main__":
     print(charges[NUMERIC_COLUMNS].notna().sum())
     print("\nCount confidence bands:")
     print(charges["count_band"].value_counts())
+
+    print("\nValues after normalization:")
+    type_columns = [c for c in charges.columns if c.startswith("code|") and c.endswith("|type")]
+    print("code types:", sorted(set(charges[type_columns].stack()) - {""}))
+    for column in ["setting", "standard_charge|methodology"]:
+        print(f"{column}:", sorted(charges[column].unique()))

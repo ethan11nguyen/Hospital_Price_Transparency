@@ -25,6 +25,18 @@ NUMERIC_COLUMNS = [
     "90th_percentile",
 ]
 
+# Wide-format payer-specific field -> the tall column it becomes
+PAYER_FIELDS = {
+    "negotiated_dollar": "standard_charge|negotiated_dollar",
+    "negotiated_percentage": "standard_charge|negotiated_percentage",
+    "negotiated_algorithm": "standard_charge|negotiated_algorithm",
+    "methodology": "standard_charge|methodology",
+    "median_amount": "median_amount",
+    "10th_percentile": "10th_percentile",
+    "90th_percentile": "90th_percentile",
+    "count": "count",
+    "additional_payer_notes": "additional_payer_notes",
+}
 
 # ---------- Part 1: faithful read ----------
 
@@ -55,6 +67,74 @@ def normalize_header(name):
     parts = [part.strip() for part in name.split("|")]
     return "|".join(parts).lower()
 
+def clean_name(text):
+    """'[KAISER FOUNDATION HEALTH PLAN, INC.]' -> 'KAISER FOUNDATION HEALTH PLAN, INC.'"""
+    text = text.strip()
+    if text.startswith("[") and text.endswith("]"):
+        text = text[1:-1].strip()
+    return text
+
+
+def parse_wide_header(name):
+    """Return (field, payer, plan) for a payer-specific wide column, else None."""
+    parts = [p.strip() for p in name.split("|")]
+    first = parts[0].lower()
+    # standard_charge | payer | plan | field
+    if first == "standard_charge" and len(parts) == 4 and parts[3].lower() in PAYER_FIELDS:
+        return parts[3].lower(), clean_name(parts[1]), clean_name(parts[2])
+    # field | payer | plan
+    if first in PAYER_FIELDS and first != "methodology" and len(parts) == 3:
+        return first, clean_name(parts[1]), clean_name(parts[2])
+    # too many pieces: a payer or plan name probably contains "|"
+    if (first == "standard_charge" and len(parts) > 4) or (first in PAYER_FIELDS and len(parts) > 3):
+        raise ValueError(f"Can't parse wide header (extra '|' in a payer or plan name?): {name!r}")
+    return None
+
+
+def detect_layout(columns):
+    normalized = {normalize_header(c) for c in columns}
+    if "payer_name" in normalized:
+        return "tall"
+    if any(parse_wide_header(c) for c in columns):
+        return "wide"
+    raise ValueError("Neither CMS v3 tall (no payer_name column) nor wide (no payer-specific columns)")
+
+def wide_to_tall(raw):
+    """One wide row per item -> one tall row per item x payer/plan."""
+    parsed = {c: parse_wide_header(c) for c in raw.columns}
+    shared = [c for c, p in parsed.items() if p is None]
+
+    # group the payer-specific columns into blocks, one per (payer, plan)
+    blocks = {}
+    for column, p in parsed.items():
+        if p:
+            field, payer, plan = p
+            blocks.setdefault((payer, plan), {})[field] = column
+
+    pieces = []
+    for (payer, plan), fields in blocks.items():
+        missing = set(PAYER_FIELDS) - set(fields)
+        if missing:
+            raise ValueError(f"{payer} / {plan}: missing payer-specific columns {sorted(missing)}")
+        piece = raw[shared].copy()
+        piece["payer_name"] = payer
+        piece["plan_name"] = plan
+        for field, column in fields.items():
+            piece[PAYER_FIELDS[field]] = raw[column]
+        # drop items this payer/plan has nothing for
+        payer_values = piece[list(PAYER_FIELDS.values())]
+        has_data = (payer_values.apply(lambda s: s.str.strip() != "")).any(axis=1)
+        pieces.append(piece[has_data])
+
+    return pd.concat(pieces, ignore_index=True)
+
+def load_charges(path):
+    """Read a charge table in either layout and return it cleaned, in tall form."""
+    raw = read_charges(path)
+    layout = detect_layout(raw.columns)
+    if layout == "wide":
+        raw = wide_to_tall(raw)
+    return clean_charges(raw), layout
 
 def to_number(series, column):
     """Convert text to numbers. Blanks become missing; anything else that
@@ -107,7 +187,8 @@ if __name__ == "__main__":
     print("File:", path)
 
     meta = read_metadata(path)
-    charges = clean_charges(read_charges(path))
+    charges, layout = load_charges(path)
+    print("Layout:", layout)
 
     print("Hospital:", meta["hospital_name"])
     print("Last updated:", parse_mrf_date(meta["last_updated_on"]),
@@ -123,3 +204,5 @@ if __name__ == "__main__":
     print("code types:", sorted(set(charges[type_columns].stack()) - {""}))
     for column in ["setting", "standard_charge|methodology"]:
         print(f"{column}:", sorted(charges[column].unique()))
+    print("\nRows per payer / plan:")
+    print(charges[["payer_name", "plan_name"]].value_counts())

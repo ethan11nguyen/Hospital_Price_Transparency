@@ -5,7 +5,7 @@ The database is a derived artifact: it is rebuilt from data/raw/ on every run.
 import hashlib
 from datetime import datetime, timezone
 from pathlib import Path
-from load_mrf import clean_charges, parse_mrf_date, read_charges, read_metadata
+from load_mrf import load_charges, parse_mrf_date, read_metadata
 
 import duckdb
 import pandas as pd
@@ -15,6 +15,7 @@ from load_mrf import clean_charges, read_charges, read_metadata
 DB_PATH = Path("data/processed/mrf.duckdb")
 FILES_TO_LOAD = [
     Path("data/raw/zsfg_mrf_downloaded_2026-09-21.csv"),
+    Path("data/raw/kaiser_sf_mrf_downloaded_2026-10-25.csv"),
 ]
 
 # CMS column name -> SQL-friendly name (no pipes, so no quoting needed in SQL)
@@ -39,7 +40,7 @@ def md5_of(path):
 
 def build_tables(path, file_id):
     meta = read_metadata(path)
-    charges = clean_charges(read_charges(path))
+    charges, layout = load_charges(path)
     charges.insert(0, "charge_id", range(1, len(charges) + 1))
     charges.insert(0, "file_id", file_id)
 
@@ -49,6 +50,7 @@ def build_tables(path, file_id):
         "last_updated_on": parse_mrf_date(meta["last_updated_on"]),
         "last_updated_on_raw": meta["last_updated_on"],
         "version": meta["version"],
+        "layout": layout,
         "source_path": str(path),
         "md5": md5_of(path),
         "loaded_at": datetime.now(timezone.utc),
@@ -87,10 +89,18 @@ if __name__ == "__main__":
 
     print("\nSanity check -- CPT 99213 by payer and setting:")
     print(con.execute("""
-        SELECT c.payer_name, c.setting, c.gross_charge, c.negotiated_dollar, c.count_band
+        SELECT c.file_id, c.payer_name, c.setting, c.gross_charge, c.negotiated_dollar, c.count_band
         FROM charges c
         JOIN codes k ON k.file_id = c.file_id AND k.charge_id = c.charge_id
         WHERE k.code_type = 'CPT' AND k.code = '99213'
         ORDER BY c.payer_name, c.setting
+    """).df().to_string(index=False))
+
+    print("\nRows per file:")
+    print(con.execute("""
+        SELECT f.file_id, f.hospital_name, f.layout, f.version, f.last_updated_on,
+               count(*) AS charge_rows
+        FROM files f JOIN charges c USING (file_id)
+        GROUP BY ALL ORDER BY f.file_id
     """).df().to_string(index=False))
     con.close()

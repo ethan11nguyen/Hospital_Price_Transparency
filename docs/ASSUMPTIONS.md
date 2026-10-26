@@ -169,6 +169,67 @@ Within a file, blank cells stay "". Columns that only some hospitals publish
 from Kaiser) are NULL for hospitals whose file lacks them. NULL means "no such
 column in this file"; "" means "column exists, cell empty."
 
+## 2026-10-26 — Data source: CPMC Van Ness Campus (Sutter)
+Downloaded 2026-10-26 from Sutter Health's cost transparency page
+(https://www.sutterhealth.org/billing-insurance/costs-and-charges/cost-transparency),
+"CPMC – Van Ness Campus and Pacific Heights Outpatient Center" > Chargemaster (CSV).
+Original filename: 940562680-1740348929_california-pacific-medical-center-van-ness-campus_standardcharges.csv
+Renamed to: cpmc_vanness_mrf_downloaded_2026-10-26.csv
+MD5: 62697768ae13b7d8c9f45e76f8190654
+Chosen over CPMC Davies and Mission Bernal because Van Ness is where CPMC's
+deliveries happen (Mission Bernal's obstetrics moved there).
+
+## 2026-10-26 — Data source: Alta Bates Summit, Alta Bates Campus (Sutter)
+Downloaded 2026-10-26 from the same Sutter page, "Alta Bates Summit Medical
+Center - Alta Bates Campus" > Chargemaster (CSV).
+Original filename: 940562680-1639523004_alta-bates-summit-medical-center-alta-bates-campus_standardcharges.csv
+Renamed to: altabates_mrf_downloaded_2026-10-26.csv
+MD5: fd579c5544bdf65d0d564e1f0745b251
+Chosen over the Summit, Hawthorne and Herrick campuses because the Alta Bates
+campus houses the birth center.
+
+## 2026-10-26 — Sutter delivery case rates: mapping text labels to DRGs
+
+**What I found:** In both Sutter files (CPMC Van Ness, Alta Bates), the delivery MS-DRG rows have methodology `other` and no dollar amount. The case rates are in the `negotiated_algorithm` text, e.g. `[C-Section-Case Rate: 29174] [Normal Vaginal Delivery-Case Rate: 18918]`. The same full contract text is repeated on every DRG row. The C-section rate appears on the DRG 807 row (vaginal delivery), so the file does not say which DRG each rate applies to.
+
+**Assumption:** "C-Section-Case Rate" applies to MS-DRG 783–788; "Normal Vaginal Delivery-Case Rate" applies to MS-DRG 805–807.
+
+**Why:** These are the MS-DRG cesarean and vaginal delivery groups. This is my mapping, not something the hospital states. 805–807 also covers vaginal deliveries with complications, which a "normal" rate may not be meant for.
+
+**Impact:** Every Sutter tier-1 cell rests on this mapping. Confirm with Stephen.
+
+## 2026-10-26 — Sutter case rates are a ceiling, not a fixed price
+
+**What I found:** The contracts also include `[Lesser Than Charges paid at %: 100.00]` and a stop-loss clause (e.g. United: charges above $802,232 paid at 55% of billed charges).
+
+**Assumption:** The hospital is paid the case rate or billed charges, whichever is lower. Stop-loss only applies to extreme cases and is ignored for a typical delivery.
+
+**Impact:** Show Sutter case rates as "up to $X," not "$X."
+
+## 2026-10-26 — Same payer, two plan spellings
+
+**What I found:** United at Alta Bates appears as both `Hmo / Ppo` and `Hmo/Ppo`; Aetna at CPMC appears as both `HMO / PPO` and `HMO/PPO`. For United, the two contract texts are nearly identical: `Hmo / Ppo` has one extra line (`Step Down-Per Diem: 15096`), and both list the same delivery rates (C-section 29,174; vaginal 18,918). Aetna at CPMC: the two contract texts are identical (checked with COUNT(DISTINCT) = 1), so that pair is one contract published twice. United at Alta Bates is not.
+
+**Assumption:** These are separate contracts, not duplicates, so keep both rows. For the delivery comparison, if both spellings give the same rate, show it once. If they disagree, show both and flag the cell.
+
+**Impact:** The plan-name matching key will treat them as one plan, so the check for disagreement has to run after matching.
+
+## 2026-10-26 — One plan, two rows for the same DRG (dollar row + explanation row)
+
+**What I found:** At Alta Bates, 7 of 8 Medicare Advantage plans have two rows for DRG 807: a `fee schedule` row with a dollar amount (e.g. United: $8,459.78) and an `other` row whose text explains it (`[MSDRG Base Rate: 100% of Medicare]`).
+
+**Assumption:** These describe the same payment. Use the row with a dollar amount; the text row is supporting detail.
+
+**Impact:** Alta Bates's 29 DRG 807 rows cover 22 distinct payer/plan names, not 29. 17 of its 39 payer/plan pairs have no DRG 807 row and fall to a lower tier.
+
+## 2026-10-26 — Scope: the mother's stay only
+
+**What I found:** Newborn care is priced separately (e.g. `Normal Newborn-Per Diem: 2844`, plus nursery and NICU levels).
+
+**Assumption:** The comparison covers the mother's facility charges only. Newborn care (MS-DRG 795 and nursery per diems) is excluded.
+
+**Impact:** The page must say this, or users will read the number as the full cost of having a baby.
+
 ## Open questions
 - Revenue codes appear both with and without a leading zero (71 codes).
   Plan: left-pad to 4 digits. Not implemented yet.
@@ -185,3 +246,6 @@ column in this file"; "" means "column exists, cell empty."
   mislabels its version.
 - Kaiser SF DRG rates are labeled "per diem" with Day 1 / Day 2-3 / Day 4+ tiers,
   while the notes call them a "case rate." Decide which fallback tier this is.
+- Aetna (CPMC) lists Normal Newborn-Case Rate = 20,635, identical to its
+  Normal Vaginal Delivery rate; United (Alta Bates) prices newborns at a
+  2,844 per diem. Ask Stephen whether this looks like a data-entry copy.

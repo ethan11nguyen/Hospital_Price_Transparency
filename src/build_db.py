@@ -16,6 +16,8 @@ DB_PATH = Path("data/processed/mrf.duckdb")
 FILES_TO_LOAD = [
     Path("data/raw/zsfg_mrf_downloaded_2026-09-21.csv"),
     Path("data/raw/kaiser_sf_mrf_downloaded_2026-10-25.csv"),
+    Path("data/raw/cpmc_vanness_mrf_downloaded_2026-10-26.csv"),
+    Path("data/raw/altabates_mrf_downloaded_2026-10-26.csv"),
 ]
 
 # CMS column name -> SQL-friendly name (no pipes, so no quoting needed in SQL)

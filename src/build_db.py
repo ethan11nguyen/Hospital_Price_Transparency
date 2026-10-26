@@ -5,6 +5,7 @@ The database is a derived artifact: it is rebuilt from data/raw/ on every run.
 import hashlib
 from datetime import datetime, timezone
 from pathlib import Path
+from load_mrf import clean_charges, parse_mrf_date, read_charges, read_metadata
 
 import duckdb
 import pandas as pd
@@ -45,7 +46,8 @@ def build_tables(path, file_id):
     files = pd.DataFrame([{
         "file_id": file_id,
         "hospital_name": meta["hospital_name"],
-        "last_updated_on": meta["last_updated_on"],
+        "last_updated_on": parse_mrf_date(meta["last_updated_on"]),
+        "last_updated_on_raw": meta["last_updated_on"],
         "version": meta["version"],
         "source_path": str(path),
         "md5": md5_of(path),

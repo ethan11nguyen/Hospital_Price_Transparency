@@ -4,6 +4,8 @@ Part 1: read the file faithfully (all text, blanks kept as "").
 Part 2: normalize headers, convert numeric columns, add a count confidence band.
 """
 from pathlib import Path
+from datetime import datetime
+from pathlib import Path
 import sys
 
 import pandas as pd
@@ -31,6 +33,15 @@ def read_metadata(path):
     meta = pd.read_csv(path, nrows=1, dtype=str, keep_default_na=False)
     return meta.iloc[0].to_dict()
 
+def parse_mrf_date(text):
+    """CMS requires YYYY-MM-DD but also accepts M/D/YYYY and MM/DD/YYYY."""
+    text = text.strip()
+    for fmt in ("%Y-%m-%d", "%m/%d/%Y"):
+        try:
+            return datetime.strptime(text, fmt).date()
+        except ValueError:
+            pass
+    raise ValueError(f"last_updated_on is not a date CMS accepts: {text!r}")
 
 def read_charges(path):
     """Row 3 = column names, rows 4+ = one charge per row."""
@@ -99,7 +110,8 @@ if __name__ == "__main__":
     charges = clean_charges(read_charges(path))
 
     print("Hospital:", meta["hospital_name"])
-    print("Last updated:", meta["last_updated_on"], "| version:", meta["version"])
+    print("Last updated:", parse_mrf_date(meta["last_updated_on"]),
+       f"(raw: {meta['last_updated_on']!r})", "| version:", meta["version"])
     print("Shape:", charges.shape)
     print("\nNon-missing values per numeric column:")
     print(charges[NUMERIC_COLUMNS].notna().sum())

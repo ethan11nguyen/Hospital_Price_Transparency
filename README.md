@@ -35,6 +35,7 @@ Requires conda. From the project root:
     # every session
     conda activate zsfg
     python src/load_mrf.py   # loads and cleans the ZSFG file, prints a summary
+    python src/load_mrf.py data/raw/<file>.csv   # inspect any other file
     python src/build_db.py   # builds data/processed/mrf.duckdb
 
 `build_db.py` rebuilds the database from scratch every run. Never edit the

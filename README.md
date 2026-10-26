@@ -11,8 +11,7 @@ costs of a vaginal delivery or a C-section at each hospital.
 - **Works:** CMS v3.0 **tall** CSVs (tested on ZSFG). The loader takes any file path,
   normalizes headers and valid values, converts prices strictly, labels claim counts,
   and parses `last_updated_on` into a date.
-- **In progress:** **wide** CSV support, tested against Kaiser San Francisco
-  (downloaded, not yet loadable).
+- **Works:** **wide** CSV support, tested against Kaiser San Francisco
 - **Next:** find 3–5 Bay Area hospitals that publish delivery DRG prices for outside
   payers, then build the vaginal vs. C-section comparison.
 
@@ -58,7 +57,7 @@ each hospital's machine-readable file into `data/raw/` with the filename below.
 | Hospital | Filename | Source | Downloaded | last_updated_on | Format | Loads? |
 |---|---|---|---|---|---|---|
 | Zuckerberg San Francisco General | `zsfg_mrf_downloaded_2026-09-21.csv` | [ZSFG Billing Assistance](https://www.zuckerbergsanfranciscogeneral.org/services/billing-assistance/) | 2026-09-21 | 3/19/2026 | tall, v3.0.0 | Yes |
-| Kaiser Foundation Hospital – San Francisco | `kaiser_sf_mrf_downloaded_2026-10-25.csv` | [KP Northern California price transparency](https://healthy.kaiserpermanente.org/northern-california/doctors-locations/price-transparency) (hospital standard charges file, not the health plan files) | 2026-10-25 | 4/1/2026 | wide, v3.0.1 | Not yet |
+| Kaiser Foundation Hospital – San Francisco | `kaiser_sf_mrf_downloaded_2026-10-25.csv` | [KP Northern California price transparency](https://healthy.kaiserpermanente.org/northern-california/doctors-locations/price-transparency) (hospital standard charges file, not the health plan files) | 2026-10-25 | 4/1/2026 | wide, v3.0.1 | Yes |
 
 Hospitals republish these files, so a fresh download may differ from mine. Each
 file's MD5 is recorded in its data-source entry in `docs/ASSUMPTIONS.md`; compare

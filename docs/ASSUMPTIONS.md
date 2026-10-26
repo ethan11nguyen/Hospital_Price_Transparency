@@ -141,6 +141,34 @@ This is the hospital standard-charges file (45 CFR 180), not Kaiser's health
 plan Transparency in Coverage files (in-network rates / allowed amounts),
 which use a different format and were not downloaded.
 
+## 2026-10-26 — Wide format support
+The loader detects layout from the header row: "tall" if a payer_name column
+exists, "wide" if any payer-specific column exists (standard_charge|payer|plan|field
+or field|payer|plan), otherwise it stops with an error. Wide files are reshaped
+to tall (one row per item x payer/plan) before cleaning, so all later steps are
+shared. Tested on Kaiser SF: 328,536 wide rows -> 985,608 tall rows (3 plans).
+
+## 2026-10-26 — Wide reshape rules
+- Payer and plan names keep their original capitalization (they are values, not
+  headers, so header normalization doesn't touch them).
+- Surrounding square brackets are stripped from payer/plan names: Kaiser left the
+  template's placeholder brackets in ("[KAISER FOUNDATION HEALTH PLAN, INC.]").
+- A payer/plan block missing any of the 9 payer-specific columns stops the
+  loader (CMS requires all 9 for each payer/plan).
+- A header with too many "|" pieces stops the loader rather than guessing
+  which piece is the payer or plan.
+- For each item, a payer/plan with no values in any of its 9 fields is dropped,
+  so files with many plans don't produce empty rows. (Kaiser: none dropped,
+  because methodology is filled on every row.)
+- additional_payer_notes (wide only) is kept as its own column; Kaiser uses it
+  for its Day 1 / Day 2-3 / Day 4+ DRG rates.
+
+## 2026-10-26 — NULL vs. blank across hospitals
+Within a file, blank cells stay "". Columns that only some hospitals publish
+(billing_class, contract_internal from ZSFG; modifier, additional_payer_notes
+from Kaiser) are NULL for hospitals whose file lacks them. NULL means "no such
+column in this file"; "" means "column exists, cell empty."
+
 ## Open questions
 - Revenue codes appear both with and without a leading zero (71 codes).
   Plan: left-pad to 4 digits. Not implemented yet.
@@ -152,3 +180,8 @@ which use a different format and were not downloaded.
   these were excluded on purpose.
 - 288 slot-1 codes labeled LOCAL look like CPT codes. Needs spot-checking
   before reclassifying.
+- Kaiser SF reports version 3.0.1, but the CMS repo shows 3.0.0 as latest.
+  Check the repo's tags/releases for a 3.0.1 before deciding whether the file
+  mislabels its version.
+- Kaiser SF DRG rates are labeled "per diem" with Day 1 / Day 2-3 / Day 4+ tiers,
+  while the notes call them a "case rate." Decide which fallback tier this is.

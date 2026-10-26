@@ -114,11 +114,36 @@ and uppercased (CPT, MS-DRG); setting, methodology and billing_class are
 stripped and lowercased (inpatient, case rate). Codes themselves are not
 changed. Resolves the open question from 2026-10-25.
 
+## 2026-10-26 — Parse last_updated_on as a date
+CMS requires YYYY-MM-DD but accepts M/D/YYYY and MM/DD/YYYY. The loader
+accepts exactly those and stops with an error on anything else. The files
+table stores the parsed date (last_updated_on) and the original text
+(last_updated_on_raw). Resolves the open question from 2026-10-25.
+
+## 2026-10-26 — Raw file naming convention
+Downloaded MRFs are renamed to <hospital>_mrf_downloaded_<YYYY-MM-DD>.csv
+(the date is the download date, not last_updated_on). This keeps data/raw/
+readable as more hospitals are added and prevents re-downloads from
+overwriting older copies. The original filename, source page, and MD5 of
+each file are recorded in its data-source entry, since renaming discards
+the original name.
+
+## 2026-10-26 — Data source: Kaiser San Francisco Medical Center
+Downloaded 2026-10-25 from Kaiser Permanente's Northern California price
+transparency page:
+https://healthy.kaiserpermanente.org/northern-california/doctors-locations/price-transparency
+Original filename: 941105628-san-francisco-medical-center-standard-charges-ncal-en.csv
+(941105628 = Kaiser Foundation Hospitals' tax ID)
+Renamed to: kaiser_sf_mrf_downloaded_2026-10-25.csv
+MD5: 3c2c37b9a519ee32dfb457ce5e4d545b 
+File self-reports version 3.0.1, last_updated_on 4/1/2026, wide format.
+This is the hospital standard-charges file (45 CFR 180), not Kaiser's health
+plan Transparency in Coverage files (in-network rates / allowed amounts),
+which use a different format and were not downloaded.
+
 ## Open questions
 - Revenue codes appear both with and without a leading zero (71 codes).
   Plan: left-pad to 4 digits. Not implemented yet.
-- last_updated_on may be ISO (YYYY-MM-DD) or M/D/YYYY; both are accepted.
-  Plan: parse both into a date. Not implemented yet.
 - Confirm delivery DRGs in the FY2027 MS-DRG definitions manual, including
   whether other vaginal-delivery MS-DRGs (768, 796–798) should count, and the
   Medi-Cal APR-DRG version for the current fiscal year.

@@ -230,6 +230,71 @@ campus houses the birth center.
 
 **Impact:** The page must say this, or users will read the number as the full cost of having a baby.
 
+## 2026-11-03 — Sutter delivery rows: medians and counts
+
+**What I found:** Both Sutter files have all 15 delivery-related MS-DRGs, always in code slot 1: 768, 783–788, 794–798 and 805–807 (21 rows per DRG at CPMC Van Ness, 29 at Alta Bates). Across those rows, CPMC has a median on 85 of 315 rows and Alta Bates on 70 of 435. Only 4 rows at CPMC and 7 at Alta Bates have a count of 30 or more. For Blue Shield HMO/PPO, no delivery row at either hospital reaches 30: every populated median has a count of "1 through 10." Anthem's algorithm text does not match the `C-Section-Case Rate:` / `Normal Vaginal Delivery-Case Rate:` pattern at either hospital.
+
+**Assumption:** A median counts as a validation reference only when its count is 30 or more (Stephen's minimum). So the hospital file's own median cannot validate Blue Shield HMO/PPO, and Blue Shield's TiC rate is the only independent reference.
+
+**Why:** A median built from 1–10 claims can be moved by one unusual case, and hospitals report any count from 1 to 10 as the text "1 through 10," so the real count is unknown.
+
+**Impact:** Validation for Blue Shield HMO/PPO depends on the TiC files (see AC-1 below). These medians were viewed before AC-1 was written, so AC-1 keeps Stephen's thresholds unchanged instead of setting them after seeing data. Anthem's text needs inspecting before Anthem can be used.
+
+## 2026-11-03 — Validation scope for the first pass
+
+**Assumption:** Rates parsed from algorithm text are checked against an independent source before they count as DRG case rates (tier 1). If TiC validation is feasible, the prototype waits for it; if not, the prototype shows the parsed rates labeled "not yet verified."
+
+**Why:** Stephen's plan (10/28) makes validation the gate for tier 1, and TiC is the only reference available for Blue Shield HMO/PPO (entry above). A size check showed a targeted TiC approach is feasible (next entry).
+
+**Impact:** The prototype is delayed by however long validation takes. Accepted trade-off: the Sutter cells will carry an actual validation result instead of a placeholder label.
+
+## 2026-11-03 — Data source: Blue Shield of California TiC files
+
+**What I found:** Blue Shield of California publishes its Transparency in Coverage (TiC) files through a HealthSparq portal linked from its machine-readable files page. The table of contents (`2026-11-01_Blue-Shield-of-California_index.json.gz`, 75.3 MB, downloaded 2026-11-03 to `data/raw/tic/`) lists 1,683 in-network files totaling 1,673.6 GB compressed, from three hosts: 741 files at `bsca.mrf.bcbs.com`, 939 at `mrf.healthsparq.com` and 3 at `mrfstore.uhc.com`. The largest file in the `bsca.mrf.bcbs.com` group belongs to Anthem Blue Cross and Blue Shield Indiana ("Blue Access" network). In Blue Shield of California's own files, each file is a single network, and the provider list (`provider_references`, with NPIs and tax IDs) comes before the rates, taking only 3–4 MB to read. The 880 gzipped network files carry 150 distinct network names, and none is named "Blue Shield HMO/PPO." Sutter appears as NPI 1740348929 (CPMC Van Ness) and 1639523004 (Alta Bates), both under tax ID 94-0562680.
+
+**Assumption:** The `bsca.mrf.bcbs.com` files are other states' Blue plans' networks and are excluded. Only Blue Shield of California's own files (`mrf.healthsparq.com`) are searched.
+
+**Why:** A California hospital's Blue Shield contract should not be in another state's Blue network file. Downloading all 1.67 TB is impractical; reading each file's provider list and then only the chosen networks' rates is not.
+
+**Impact:** Validation streams only the networks chosen in AC-1. The download links in the index are signed and expire on 2026-12-21; after that, use the next monthly index. The shared tax ID is evidence, not proof, that both hospitals' Blue Shield rows come from one Sutter system contract (Stephen's step 5).
+
+## 2026-11-08 — Algorithm-text case rates are a staging tier (revises 2026-10-25)
+
+**What I found:** Sutter's delivery case rates have methodology `other` and are written in the `negotiated_algorithm` text, so they do not meet the 2026-10-25 tier-1 definition (methodology "case rate").
+
+**Assumption:** A rate parsed from algorithm text gets `rate_source = algorithm_text_parsed` and is shown as "not yet verified." It moves into tier 1 only after it passes AC-1. Each such rate also carries `drg_assignment` and `comparability`, plus the raw algorithm text, file name, `last_updated_on`, row id and a hash of the matched text.
+
+**Why:** Stephen's recommendation (10/28): moving these rates into tier 1 early would make every comparison trust an unchecked parse, while keeping them separate forever would special-case Sutter everywhere.
+
+**Impact:** "Not yet verified" does not mean unknown. If validation fails or is inconclusive, the parsed rate still appears in the comparison, with that label.
+
+## 2026-11-08 — DRG mapping confirmed (refines 2026-10-26)
+
+**What I found:** Stephen confirmed the core mapping: "C-Section" covers MS-DRG 783–788 and "Normal Vaginal Delivery" covers 805–807 (vaginal delivery without sterilization or D&C), valid for the FY2019 and later grouper.
+
+**Assumption:** 768 and 796–798 (vaginal delivery with another O.R. procedure, or with sterilization or D&C) use the vaginal rate only when the text names no separate rate; they are tagged `inferred`, counted separately, and do not affect validation. 794–795 (newborn) are never covered by a delivery rate. If the contract text names a stop-loss threshold and a percent-of-charges reversion, both are captured; if not, the MCC rows (783, 786, 805) are marked `outlier_exposed`. Output is stamped with the MS-DRG grouper version (not yet confirmed; see Open questions).
+
+**Why:** These are Stephen's rules (10/28).
+
+**Impact:** `drg_assignment = analyst_mapping_v1` on every Sutter row, including DRG 807, because the same contract text appears on every DRG row.
+
+## 2026-11-08 — AC-1: validation rule for Blue Shield HMO/PPO
+
+**What I found:** The hospital files' medians can't validate Blue Shield HMO/PPO (2026-11-03), and no Blue Shield TiC network is named like Sutter's "Blue Shield HMO/PPO" label (2026-11-03). This rule was written before any TiC rates were viewed.
+
+**Assumption:**
+- Scope: CPMC Van Ness and Alta Bates, Blue Shield HMO/PPO, `analyst_mapping_v1`. Rows that decide the result: MS-DRG 783–788 (C-section rate) and 805–807 (vaginal rate). 768 and 796–798 are reported but don't decide it.
+- Reference: Blue Shield of California's TiC negotiated rate for the same facility NPI and MS-DRG.
+- Network matching: Sutter's "Blue Shield HMO/PPO" is matched to Blue Shield of California's general commercial HMO and PPO networks: no employer or organization name in the network name, and excluding IFP, FEP, Medicare/Med Supp, CCSF, EPO and ancillary networks. Networks are chosen by name, never by rate. Sample, chosen before viewing any rates: `1251_HMO POS 2014`, `1013_Commercial HMO`, `1120_PPO`, `1116_PPO`.
+- Tolerance: a rate passes when it is within 5% of the reference or within $500, whichever is wider (Stephen's thresholds, unchanged).
+- MCC rows (783, 786, 805): a reference above the parsed rate is `outlier_exposed` and excluded only if the contract text names a stop-loss provision; otherwise it is a failure.
+- Outcomes: (a) the sampled networks agree with each other and with the parsed rate, within tolerance, on every deciding row at both hospitals: pass, and the rates move into tier 1. (b) They agree with each other but not with the parsed rate: fail, logged as a finding and reported to Stephen. (c) They disagree with each other, or Sutter is missing from them: inconclusive. In (b) and (c) the parsed rates stay, labeled "not yet verified."
+- Record per row: network, reference value, difference in dollars and percent, verdict, Sutter file `last_updated_on` and TiC file date. Each run is dated and named "AC-1 v1."
+
+**Why:** Stephen's AC-1 (10/28), adapted to the data. Matching networks by name rather than by which rate agrees keeps the check from passing by construction. The sample covers two HMO and two PPO networks, so a 3–1 split is still informative.
+
+**Impact:** The TiC extraction runs only on the four sampled networks. Its result decides whether Sutter's Blue Shield HMO/PPO cells are tier 1 or "not yet verified" in the prototype.
+
 ## Open questions
 - Revenue codes appear both with and without a leading zero (71 codes).
   Plan: left-pad to 4 digits. Not implemented yet.

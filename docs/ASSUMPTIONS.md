@@ -365,6 +365,20 @@ Result: outcome (b), FAIL. The sampled networks agree with each other but not wi
 
 **Impact:** The figures are a floor, not a typical stay; the page must say so, and show the per-day rate so readers can scale it. If the per diem turns out not to cover the whole stay, these cells drop to tier 3 (labeled approximation).
 
+## 2026-11-09 — Prototype display: tier, wording, medians, file dates (refines 2026-11-09)
+
+**What I found:** Reviewing the first output of `src/build_prototype.py`: the page showed tiers only in a legend, not in each cell; ZSFG's Blue Shield cells said "doesn't publish a rate" although ZSFG doesn't list Blue Shield at all (the legend's "not available" case, worded like SF Health Plan at Alta Bates); and no medians were shown. Blue Shield HMO/PPO has medians on the rows the prototype uses, all with count "1 through 10": CPMC Van Ness 807 $20,791 and 788 $26,483; Alta Bates 807 $22,696 and 788 $35,426. ZSFG's SF Health Plan per diem row has no median and a blank count.
+
+**Assumption:**
+- Every cell shows its tier.
+- ZSFG's Blue Shield cells read "Not listed in this hospital's file" (tier: not available), replacing "This hospital doesn't publish a rate for this plan" from the earlier entry.
+- Where a cell's source row has a median, it is shown on a smaller line with its count band, e.g. "median paid $20,791 (few: 1–10 claims)." No median is shown when the count is "0" or blank.
+- The Blue Shield check is dated: "matches Blue Shield's published rate (Nov 2026 file)."
+
+**Why:** Stephen's brief asks for the fallback tier on every cell, the median beside the negotiated amount where it exists, and the count as none/few/many. Medians from 1–10 claims are thin, so they're shown smaller and labeled with the count rather than hidden. Identical situations get identical wording.
+
+**Impact:** CPMC Van Ness's C-section median ($26,483) is about 80% of the case rate, likely because of the lesser-of-charges term; the "Up to" note covers it. No amounts change.
+
 ## Open questions
 - Revenue codes appear both with and without a leading zero (71 codes).
   Plan: left-pad to 4 digits. Not implemented yet.

@@ -295,6 +295,36 @@ campus houses the birth center.
 
 **Impact:** The TiC extraction runs only on the four sampled networks. Its result decides whether Sutter's Blue Shield HMO/PPO cells are tier 1 or "not yet verified" in the prototype.
 
+## 2026-11-09 — AC-1 v1 run report: Blue Shield HMO/PPO (result: FAIL)
+
+**What I found:** Ran `src/tic_sutter_rates.py` (commit `c6813fd`) on the four sample networks from the 2026-11-08 AC-1 entry, using the Blue Shield of California TiC index dated 2026-11-01. One file per network, the alphabetically first by name: `1251-Blue-Shield-of-California` (1251_HMO POS 2014), `1013-Blue-Shield-of-California` (1013_Commercial HMO), `1120-201751121` (1120_PPO) and `1116-202714444` (1116_PPO). Networks 1120 and 1116 exist only as per-employer copies, so these files stand in for them. Sutter was in all four networks: CPMC Van Ness as NPI 1740348929 and Alta Bates as NPI 1639523004, both under tax ID 94-0562680. Each network had 26 Sutter delivery-DRG rates (104 rows in `data/processed/tic_sutter_rates_2026-11-01.csv`), all MS-DRG version "2026", fee-for-service, negotiated, institutional, expiration 9999-12-31. Sutter files' `last_updated_on`: 2026-04-01.
+
+The four networks agree exactly on every DRG at both hospitals:
+
+| Blue Shield TiC rate | CPMC Van Ness | Alta Bates | MS-DRGs |
+|---|---|---|---|
+| Same as parsed vaginal rate | 21,469 | 23,436 | 807 |
+| Same as parsed C-section rate | 33,176 | 36,581 | 785, 788, 805, 806 |
+| Not in Sutter's text | 54,209 | 59,798 | 768, 783, 784, 786, 787, 796, 797, 798 |
+
+Per-row verdicts against `analyst_mapping_v1` (difference = TiC − parsed; percent = difference / TiC):
+
+| MS-DRG | CPMC difference | Alta Bates difference | Verdict |
+|---|---|---|---|
+| 785, 788, 807 | 0 | 0 | pass |
+| 783, 786 (MCC) | +21,033 (38.8%) | +23,217 (38.8%) | `outlier_exposed`, excluded (stop-loss is named) |
+| 805 (MCC) | +11,707 (35.3%) | +13,145 (35.9%) | `outlier_exposed`, excluded |
+| 784, 787 | +21,033 (38.8%) | +23,217 (38.8%) | fail |
+| 806 | +11,707 (35.3%) | +13,145 (35.9%) | fail |
+
+Result: outcome (b), FAIL. The sampled networks agree with each other but not with the parsed rate on six rows that decide the result (784, 787 and 806 at both hospitals).
+
+**Assumption:** Per AC-1 v1, Sutter's parsed Blue Shield HMO/PPO rates stay labeled "not yet verified," and this result is reported to Stephen. How to respond (a revised mapping, what the prototype shows) is a separate decision, logged when it's made.
+
+**Why:** The rule was committed before any TiC rate was viewed (`08cedd7`), so its result is recorded as written, before deciding what to change.
+
+**Impact:** The result points at the mapping, not the extraction or the comparison. The extraction is confirmed because Blue Shield's files contain exactly the four parsed rates. The comparison is supported because four separately chosen networks agree exactly and Sutter's NPIs and tax ID match. The mapping is wrong for deliveries with complications: Blue Shield pays the C-section rate for vaginal deliveries with complications (805, 806) and a third, higher rate for C-sections with complications (783, 784, 786, 787) and for 768 and 796–798. Two caveats. First, the MCC exclusion was designed for medians pushed up by stop-loss; with a TiC reference, a higher number is a different contracted rate, not a stop-loss outlier, so the exclusion fired as written but its premise doesn't hold here. The verdict doesn't depend on it, since the six non-MCC rows fail on their own. Second, a follow-up check after the run: Sutter's own Blue Shield HMO/PPO medians (all counts "1 through 10," so below the 30-claim minimum and not usable under AC-1) equal 0.9684 of the TiC rate on 11 of the 15 rows that have a median, including 784, 786, 787, 805 and 806, where they are about 1.5–1.6 times the `analyst_mapping_v1` rate. The exceptions (CPMC 768, 787, 788; Alta Bates 768) are below the TiC rate. This supports the TiC structure from Sutter's own data, but only as a supporting observation.
+
 ## Open questions
 - Revenue codes appear both with and without a leading zero (71 codes).
   Plan: left-pad to 4 digits. Not implemented yet.
@@ -314,3 +344,8 @@ campus houses the birth center.
 - Aetna (CPMC) lists Normal Newborn-Case Rate = 20,635, identical to its
   Normal Vaginal Delivery rate; United (Alta Bates) prices newborns at a
   2,844 per diem. Ask Stephen whether this looks like a data-entry copy.
+- Blue Shield pays a third delivery rate (54,209 at CPMC Van Ness, 59,798 at Alta Bates) that is not
+  in Sutter's published text. Find its source (possibly the "MSDRG Base Rate: Fee Schedule" term,
+  though it's identical across 8 DRGs). Ask Stephen.
+- Blue Shield's medians in Sutter's files sit at 0.9684 of the contracted rate on most delivery rows.
+  Find out what the 3.16% gap is (e.g. a payment adjustment) before using medians anywhere.

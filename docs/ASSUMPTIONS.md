@@ -339,6 +339,32 @@ Result: outcome (b), FAIL. The sampled networks agree with each other but not wi
 
 **Impact:** The prototype can show uncomplicated vaginal and C-section rates for Blue Shield HMO/PPO at both Sutter hospitals as matched. The page also needs to say that complications can raise the price, for a vaginal delivery up to the C-section rate. To ask Stephen: where the third rate comes from, whether per-row acceptance is acceptable, and whether TiC rates can be shown where the hospital's file doesn't publish them.
 
+## 2026-11-09 — Prototype plans, hospitals and cell rules
+
+**What I found:** Of the Sutter plans, Anthem (HMO/PPO and Individual) publishes no delivery rate: its text lists "MSDRG Base Rate: Fee Schedule" with no dollar amount. No Medi-Cal plan has a published delivery number at more than one hospital. Anthem, Health Net, SF Health Plan and Health Plan of San Mateo (CPMC) Medi-Cal rows say only "Payer leverages state specific Medicaid payment methodology" with no dollar amount. Alameda Alliance (Alta Bates only) has a case rate of 10,374 covering 3 days for a vaginal delivery or 4 days for a C-section, then 3,869 per extra day. Contra Costa (Alta Bates only) has a 3,453 per diem for both. Health Plan of San Mateo at Alta Bates is 28% of billed charges. ZSFG's Medi-Cal payers are Anthem, SF Health Plan, Partnership Health Plan and an SF Health Network entry; Kaiser SF's file lists only Kaiser plans. CPMC's "state methodology" rows link to Washington State's Medicaid site (`hca.wa.gov`), while Alta Bates's identical rows link to California's (`dhcs.ca.gov`); likely a copy error in CPMC's file.
+
+**Assumption:**
+- Commercial plan: Blue Shield HMO/PPO, the only plan validated against the insurer's own files (2026-11-09 entries above).
+- Medi-Cal plan: San Francisco Health Plan, the only Medi-Cal plan with a published delivery number at ZSFG, the anchor hospital. It is also listed at CPMC Van Ness.
+- Hospitals: ZSFG, CPMC Van Ness, Alta Bates, Kaiser SF.
+- Cells. Blue Shield HMO/PPO: ZSFG "hospital doesn't publish a rate for this plan"; CPMC Van Ness 21,469 vaginal / 33,176 C-section and Alta Bates 23,436 / 36,581, each marked "matches Blue Shield's published rate"; Kaiser SF "Kaiser SF's file lists only Kaiser plans." SF Health Plan: ZSFG $4,502.77 per day × expected days (tier 2, pending the checks below); CPMC Van Ness "paid under the state Medi-Cal method; no dollar amount published"; Alta Bates "not listed in this hospital's file"; Kaiser SF as above.
+- Every Blue Shield cell notes that complications can raise the price, for a vaginal delivery up to the C-section rate. Every cell shows its source and the file's `last_updated_on`.
+- No reconstructed Medi-Cal estimates in the first pass.
+
+**Why:** Each plan is chosen for evidence in our own data: Blue Shield for validation, SF Health Plan for coverage of the anchor hospital. A reconstructed Medi-Cal estimate would rest on an unpublished assumption (that the managed-care plan pays exactly the state formula) and on a severity level a patient can't know in advance. Wording for Kaiser states what the file shows, not a network rule we haven't checked.
+
+**Impact:** 2 of 8 Medi-Cal cells and 4 of 8 Blue Shield cells carry a dollar figure; the rest state why there isn't one. Before building: confirm what ZSFG's $4,502.77 per diem covers (whole stay = tier 2; labor and delivery room only = partial approximation, tier 3), which of ZSFG's two SF Health Plan entries to use, and a citable source for expected length of stay. Ask Stephen whether a state-formula estimate for Medi-Cal is worth adding.
+
+## 2026-11-09 — SF Health Plan at ZSFG: per diem scope, payer entry and length of stay
+
+**What I found:** For `SAN FRANCISCO HEALTH PLAN [4000]`, ZSFG lists the same $4,502.77 per diem on 13 inpatient room types (including "HC Labor and Delivery Semi-Private," "HC L&D/Observation/Postpartum," med/surg, ICU, psych and nursery), even though their gross charges range from $4,177 to $22,460. Every inpatient rate for this payer is a per diem (16 inpatient rows plus 2 "both"); none of its inpatient drugs, labs or supplies has a separate price. The other entry, `SAN FRANCISCO HEALTH PLAN - NON-CHN [5031]`, has only outpatient fee-schedule rows (459).
+
+**Assumption:** Use `SAN FRANCISCO HEALTH PLAN [4000]`. Treat $4,502.77 as an all-inclusive daily rate for the mother's inpatient stay (tier 2: per diem × days). For days, use the federal minimum covered stay: 2 days for a vaginal delivery, 4 days for a C-section (48 and 96 hours). The ZSFG cells read: $4,502.77 per day; $9,005.54 at the 2-day minimum for a vaginal delivery; $18,011.08 at the 4-day minimum for a C-section; each extra day adds $4,502.77.
+
+**Why:** One flat rate across very different room types, with no separately priced inpatient extras, is the pattern of an all-inclusive per diem. The file doesn't say so, so it stays an assumption: missing inpatient extras could also mean they just aren't published. The federal minimum is a legal standard in whole days, stable and easy to explain. Alternatives considered: 2020 averages for employer-insured patients (2.85 vaginal / 3.99 C-section days, Health Care Cost Institute) and 2009 national averages (1.9 / 3.5 days, AHRQ HCUP Statistical Brief #131).
+
+**Impact:** The figures are a floor, not a typical stay; the page must say so, and show the per-day rate so readers can scale it. If the per diem turns out not to cover the whole stay, these cells drop to tier 3 (labeled approximation).
+
 ## Open questions
 - Revenue codes appear both with and without a leading zero (71 codes).
   Plan: left-pad to 4 digits. Not implemented yet.

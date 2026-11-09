@@ -8,14 +8,15 @@ for a patient whose OB/GYN delivers at several hospitals, and compares the facil
 costs of a vaginal delivery or a C-section at each hospital. 
 
 ## Status
-- **Works:** CMS v3.0 **tall** CSVs (tested on ZSFG). The loader takes any file path,
-  normalizes headers and valid values, converts prices strictly, labels claim counts,
-  and parses `last_updated_on` into a date.
-- **Works:** **wide** CSV support, tested against Kaiser San Francisco
-- **Next:** find 3–5 Bay Area hospitals that publish delivery DRG prices for outside
-  payers, then build the vaginal vs. C-section comparison.
-
-Anything the loader doesn't recognize stops it with a clear error rather than a quiet guess.
+- **Works:** CMS v3.0 **tall** and **wide** CSVs. The loader normalizes headers and values,
+  converts prices strictly, labels claim counts and parses `last_updated_on`.
+  Anything it doesn't recognize stops it with a clear error rather than a quiet guess.
+- **Works:** database of four hospitals: ZSFG, Kaiser SF, CPMC Van Ness, Alta Bates.
+- **Done (first pass):** [delivery cost comparison](docs/prototype_delivery.md) for
+  Blue Shield HMO/PPO and San Francisco Health Plan (Medi-Cal), with the tier, source and
+  file date on every cell. Blue Shield's Sutter rates were checked against Blue Shield's
+  own published (Transparency in Coverage) rates; see `docs/ASSUMPTIONS.md`, 2026-11-08 and 2026-11-09.
+- **Next:** data-quality reports for CPMC, Alta Bates and Kaiser; more plans and hospitals.
 
 ## How it works
 
@@ -26,6 +27,9 @@ flowchart TD
     C --> D[("mrf.duckdb<br/>data/processed/")]
     D --> E["docs/data_quality/&lt;hospital&gt;.md<br/>what each file contains"]
     D --> F["docs/ASSUMPTIONS.md<br/>decisions and why"]
+    D --> G["build_prototype.py<br/>one cell per hospital × plan × delivery type"]
+    H["Blue Shield TiC files<br/>tic_sutter_rates.py"] --> G
+    G --> I["docs/prototype_delivery.md"]
 ```
 
 ## Run it
@@ -33,13 +37,15 @@ flowchart TD
 Requires conda. From the project root:
 
     # one-time setup
-    conda create -n zsfg -c conda-forge --override-channels python=3.11 pandas duckdb -y
+    conda create -n zsfg -c conda-forge --override-channels python=3.11 pandas duckdb ijson -y
 
     # every session
     conda activate zsfg
     python src/load_mrf.py   # loads and cleans the ZSFG file, prints a summary
     python src/load_mrf.py data/raw/<file>.csv   # inspect any other file
     python src/build_db.py   # builds data/processed/mrf.duckdb
+    python src/tic_sutter_rates.py   # Blue Shield TiC rates for Sutter (slow: ~3 h; needs internet)
+    python src/build_prototype.py    # builds docs/prototype_delivery.md
 
 `build_db.py` rebuilds the database from scratch every run. Never edit the
 database directly; fixes belong in the code.
@@ -58,6 +64,12 @@ each hospital's machine-readable file into `data/raw/` with the filename below.
 |---|---|---|---|---|---|---|
 | Zuckerberg San Francisco General | `zsfg_mrf_downloaded_2026-09-21.csv` | [ZSFG Billing Assistance](https://www.zuckerbergsanfranciscogeneral.org/services/billing-assistance/) | 2026-09-21 | 3/19/2026 | tall, v3.0.0 | Yes |
 | Kaiser Foundation Hospital – San Francisco | `kaiser_sf_mrf_downloaded_2026-10-25.csv` | [KP Northern California price transparency](https://healthy.kaiserpermanente.org/northern-california/doctors-locations/price-transparency) (hospital standard charges file, not the health plan files) | 2026-10-25 | 4/1/2026 | wide, v3.0.1 | Yes |
+| CPMC – Van Ness Campus (Sutter) | `cpmc_vanness_mrf_downloaded_2026-10-26.csv` | [Sutter Health cost transparency](https://www.sutterhealth.org/billing-insurance/costs-and-charges/cost-transparency) | 2026-10-26 | 4/1/2026 | tall, v3.0.0 | Yes |
+| Alta Bates Summit – Alta Bates Campus (Sutter) | `altabates_mrf_downloaded_2026-10-26.csv` | same page | 2026-10-26 | 4/1/2026 | tall, v3.0.0 | Yes |
+
+Insurer file: Blue Shield of California's TiC table of contents, `data/raw/tic/2026-11-01_Blue-Shield-of-California_index.json.gz`,
+from [Blue Shield's machine-readable files page](https://www.blueshieldca.com/en/home/help-and-resources/machine-readable-files)
+(downloaded 2026-11-03; dated 2026-11-01; its download links expire 2026-12-21).
 
 Hospitals republish these files, so a fresh download may differ from mine. Each
 file's MD5 is recorded in its data-source entry in `docs/ASSUMPTIONS.md`; compare

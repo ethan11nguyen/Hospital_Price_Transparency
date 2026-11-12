@@ -16,7 +16,9 @@ costs of a vaginal delivery or a C-section at each hospital.
   Blue Shield HMO/PPO and San Francisco Health Plan (Medi-Cal), with the tier, source and
   file date on every cell. Blue Shield's Sutter rates were checked against Blue Shield's
   own published (Transparency in Coverage) rates; see `docs/ASSUMPTIONS.md`, 2026-11-08 and 2026-11-09.
-- **Next:** data-quality reports for CPMC, Alta Bates and Kaiser; more plans and hospitals.
+- **Paused (2026-11-10):** first pass complete. Not done: data-quality reports for
+  CPMC, Alta Bates and Kaiser; more plans and hospitals. Open questions are at the
+  bottom of `docs/ASSUMPTIONS.md`.
 
 ## How it works
 

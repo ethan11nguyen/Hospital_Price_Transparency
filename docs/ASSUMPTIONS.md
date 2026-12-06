@@ -387,6 +387,26 @@ Result: outcome (b), FAIL. The sampled networks agree with each other but not wi
 
 **Impact:** No prototype number changes. The `LOCAL` question is closed and removed from Open questions; the earlier entries stay as written.
 
+## 2026-12-06 — Kaiser SF DRG day tiers are per-day rates
+
+**What I found:** Every Kaiser SF MS-DRG has three rates per plan, noted "Day 1 rate," "Day 2-3 rate" and "Day 4+ rate," with methodology `per diem` and a note that calls it a "case rate … based on DRG and length of stay." The file doesn't say whether "Day 2-3" is paid for each of days 2 and 3, or once for a 2–3 day stay.
+
+**Assumption:** Each tier is a per-day rate: the Day 1 rate for the first day, the Day 2-3 rate for each of days 2 and 3, and the Day 4+ rate for each day from day 4.
+
+**Why:** Two facts from the file. (1) Read as a total, a 2-day vaginal stay (MS-DRG 807, COMMERCIAL) would cost $8,353, half the 1-day price of $16,706; a longer stay would cost less. (2) The later tiers are exact fractions of Day 1 (807: 50% and 40%; 788: 15% and 15%), the shape of a per-day schedule, and methodology says `per diem`. This is my reading, not something Kaiser states.
+
+**Impact:** No Kaiser delivery price is computed yet. Any future Kaiser cell needs this rule plus an explicit length of stay, and shows its tier. Kaiser COMMERCIAL DRG rates also include professional services, so they are not like-for-like with Sutter's facility-only case rates. See `docs/data_quality/kaiser_sf.md` §5.
+
+## 2026-12-06 — Alta Bates: the pairs with no DRG 807 row are modifier-only spellings (refines 2026-10-26 and the correction above)
+
+**What I found:** Of Alta Bates's 38 payer/plan spellings, 22 carry rates and 16 appear only on modifier rows (20 rows each, no rate). The 16 pairs with no DRG 807 row are exactly those 16 modifier-only spellings, mostly upper-case versions of the rate-carrying names (e.g. `HMO/PPO` vs. `Hmo/Ppo`). All 22 rate-carrying pairs have DRG 807 rows.
+
+**Assumption:** Count payer/plan pairs only where a rate exists.
+
+**Why:** A spelling that appears only on modifier rows is not a separate contract.
+
+**Impact:** The 2026-10-26 line "fall to a lower tier" is wrong: no Alta Bates contract lacks a delivery row. No prototype number changes. See `docs/data_quality/altabates.md` §3.2.
+
 ## Open questions
 - Revenue codes appear both with and without a leading zero (71 codes).
   Plan: left-pad to 4 digits. Not implemented yet.
@@ -400,7 +420,8 @@ Result: outcome (b), FAIL. The sampled networks agree with each other but not wi
   Check the repo's tags/releases for a 3.0.1 before deciding whether the file
   mislabels its version.
 - Kaiser SF DRG rates are labeled "per diem" with Day 1 / Day 2-3 / Day 4+ tiers,
-  while the notes call them a "case rate." Decide which fallback tier this is.
+  while the notes call them a "case rate." The tiers are read as per-day rates
+  (2026-12-06); still decide which fallback tier this is and the length of stay.
 - Aetna (CPMC) lists Normal Newborn-Case Rate = 20,635, identical to its
   Normal Vaginal Delivery rate; United (Alta Bates) prices newborns at a
   2,844 per diem. Ask Stephen whether this looks like a data-entry copy.

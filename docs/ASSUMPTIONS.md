@@ -379,6 +379,14 @@ Result: outcome (b), FAIL. The sampled networks agree with each other but not wi
 
 **Impact:** CPMC Van Ness's C-section median ($26,483) is about 80% of the case rate, likely because of the lesser-of-charges term; the "Up to" note covers it. No amounts change.
 
+## 2026-12-06 — Corrections from an independent re-check (corrects 2026-10-26 and an open question)
+
+**What I found:** An independent reload of all four files and a re-derivation of the logged numbers found two things to correct here.
+- 2026-10-26 (one plan, two rows): Alta Bates names **38** payer/plan pairs, not 39. The 39th was the blank payer on the gross/cash rows. **16 of 38** pairs have no DRG 807 row, not 17 of 39. The 29 rows and 22 names are correct.
+- Open question on ZSFG's slot-1 `LOCAL` codes: all 293 slot-1 `LOCAL` rows carry the same code in slot 2 typed `CPT` (e.g. `57160` on 3 rows). Nothing is mislabeled in a way that loses information; the hospital repeated the CPT code in the slot where the CDM code normally sits.
+
+**Impact:** No prototype number changes. The `LOCAL` question is closed and removed from Open questions; the earlier entries stay as written.
+
 ## Open questions
 - Revenue codes appear both with and without a leading zero (71 codes).
   Plan: left-pad to 4 digits. Not implemented yet.
@@ -388,8 +396,6 @@ Result: outcome (b), FAIL. The sampled networks agree with each other but not wi
 - ZSFG has maternity component lines (C-section time, labor per hour,
   L&D room per diem) beyond "HC Non C-Section Procedures." Ask Stephen whether
   these were excluded on purpose.
-- 288 slot-1 codes labeled LOCAL look like CPT codes. Needs spot-checking
-  before reclassifying.
 - Kaiser SF reports version 3.0.1, but the CMS repo shows 3.0.0 as latest.
   Check the repo's tags/releases for a 3.0.1 before deciding whether the file
   mislabels its version.

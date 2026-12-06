@@ -204,7 +204,7 @@ def main():
             for r in rows:
                 if r["plan"] == plan and r["complications_note"]:
                     md.append(f"  - {r['hospital']}, {r['delivery_type']}: {r['complications_note']}")
-            md.append("- Deliveries with an added procedure (e.g. sterilization) are priced differently and aren't shown.")
+            md.append("- Deliveries with an added procedure (e.g. sterilization) may be priced differently and aren't shown.")
         else:
             md += ["- The per-day rate is ZSFG's published per diem for this plan. The totals use the federal minimum "
                    "covered stay (2 days vaginal, 4 days C-section), so they are a floor: a longer stay costs more."]

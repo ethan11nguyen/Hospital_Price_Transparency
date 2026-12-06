@@ -17,7 +17,7 @@ Facility cost of the mother's hospital stay only (no newborn care, no physician 
   - CPMC Van Ness, c-section: With complications (MS-DRG 783, 784, 786, 787), Blue Shield's published rate is $54,209
   - Alta Bates, vaginal: With complications (MS-DRG 805, 806), Blue Shield's published rate is $36,581
   - Alta Bates, c-section: With complications (MS-DRG 783, 784, 786, 787), Blue Shield's published rate is $59,798
-- Deliveries with an added procedure (e.g. sterilization) are priced differently and aren't shown.
+- Deliveries with an added procedure (e.g. sterilization) may be priced differently and aren't shown.
 
 ## San Francisco Health Plan (Medi-Cal)
 

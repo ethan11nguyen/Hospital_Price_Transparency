@@ -19,7 +19,7 @@
 | Template current? | Yes, v3.0.0 is current as of 2026-10-25 |
 
 **Diff against earlier copy:** byte-identical (MD5 match) to the copy downloaded 2026-06-03.
-The file has not been republished in 6+ months as of 2026-09-21.
+The file was unchanged between the two downloads (2026-06-03 and 2026-09-21, 110 days apart); its own `last_updated_on` is 2026-03-19.
 
 ## 2. Summary
 
@@ -141,7 +141,7 @@ Gross charge is not a ceiling in this file.
 ### 4.5 `LOCAL` code type is used for two different things
 
 - **Slot 1:** 288 rows (93 codes) labeled `LOCAL` have the 5-digit shape of CPT codes (e.g. `57160`, pessary fitting).
-  They may be CPT codes mislabeled as LOCAL — needs spot-checking before reclassifying.
+  Checked 2026-12-06: all 293 slot-1 `LOCAL` rows (these 288 plus 5 others) carry the same code in slot 2 typed `CPT`, so this is the CPT code repeated in the CDM slot, not a mislabel.
 - **Slot 2:** all 169 `LOCAL` codes are a copy of the same row's CDM code, adding no information.
 
 ### 4.6 One CDM code reused across 40 items

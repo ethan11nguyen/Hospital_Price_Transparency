@@ -1,7 +1,7 @@
 # Data Quality Report — Zuckerberg San Francisco General (ZSFG)
 
-> **Status:** Draft, updated 2026-10-25. Checked against the CMS v3.0 CSV data dictionary. 
-> Numbers should be re-verified by `src/dq_checks.py` once that script exists.
+> **Status:** Updated 2026-10-25. Checked against the CMS v3.0 CSV data dictionary.
+> Re-verified 2026-12-05: `src/dq_checks.py zsfg` reproduced all 88 numbers checked from this report.
 
 
 ## 1. File identity

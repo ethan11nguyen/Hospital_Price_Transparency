@@ -204,7 +204,7 @@ There are no DRG case rates, so a delivery cannot be priced as a bundle. The fil
 - None have recorded claims (`count` 0 or blank), so no medians.
 - C-section and labor charges are coded **outpatient**, which is unexpected for inpatient procedures.
 - The per diem room rate is a candidate for fallback tier 2 (per diem × expected length of stay), for SF Health Plan only.
-- **Open question for Stephen:** the brief names "HC Non C-Section Procedures" as the only maternity-shaped charge. Confirm whether the lines above were excluded on purpose (component and time-based charges rather than a delivery bundle).
+- **Open question for the reviewer:** the brief names "HC Non C-Section Procedures" as the only maternity-shaped charge. Confirm whether the lines above were excluded on purpose (component and time-based charges rather than a delivery bundle).
 
 ## 6. What this file can and can't answer
 

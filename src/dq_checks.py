@@ -1,6 +1,6 @@
 """Data-quality checks for one hospital file in data/processed/mrf.duckdb.
 
-Runs Stephen's seven checks (code types, payers, cash discount, share of rows with
+Runs the reviewer's seven checks (code types, payers, cash discount, share of rows with
 a median, count bands, file date, diff against an earlier copy) plus the extra
 checks from docs/data_quality/zsfg.md section 4 that make sense for any hospital.
 
@@ -335,7 +335,7 @@ def median_rule_on_percentage_and_algorithm_rows(con, file_id):
 def count_bands(con, file_id):
     """Check 5, count bands. How many rows have no, few (1-10) or many (11+) claims behind the median?
 
-    Why: Stephen's brief asks for the count as none/few/many beside every median. "0" and
+    Why: The reviewer's brief asks for the count as none/few/many beside every median. "0" and
     blank are both "none" but mean different things (0 = the hospital says there were no
     claims; blank = it says nothing), so they are also counted separately. `missing_median`
     shows whether missing medians line up with the "none" band. `invalid` would mean a count

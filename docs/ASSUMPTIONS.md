@@ -196,7 +196,7 @@ campus houses the birth center.
 
 **Why:** These are the MS-DRG cesarean and vaginal delivery groups. This is my mapping, not something the hospital states. 805–807 also covers vaginal deliveries with complications, which a "normal" rate may not be meant for.
 
-**Impact:** Every Sutter tier-1 cell rests on this mapping. Confirm with Stephen.
+**Impact:** Every Sutter tier-1 cell rests on this mapping. Confirm with the reviewer.
 
 ## 2026-10-26 — Sutter case rates are a ceiling, not a fixed price
 
@@ -234,17 +234,17 @@ campus houses the birth center.
 
 **What I found:** Both Sutter files have all 15 delivery-related MS-DRGs, always in code slot 1: 768, 783–788, 794–798 and 805–807 (21 rows per DRG at CPMC Van Ness, 29 at Alta Bates). Across those rows, CPMC has a median on 85 of 315 rows and Alta Bates on 70 of 435. Only 4 rows at CPMC and 7 at Alta Bates have a count of 30 or more. For Blue Shield HMO/PPO, no delivery row at either hospital reaches 30: every populated median has a count of "1 through 10." Anthem's algorithm text does not match the `C-Section-Case Rate:` / `Normal Vaginal Delivery-Case Rate:` pattern at either hospital.
 
-**Assumption:** A median counts as a validation reference only when its count is 30 or more (Stephen's minimum). So the hospital file's own median cannot validate Blue Shield HMO/PPO, and Blue Shield's TiC rate is the only independent reference.
+**Assumption:** A median counts as a validation reference only when its count is 30 or more (the reviewer's minimum). So the hospital file's own median cannot validate Blue Shield HMO/PPO, and Blue Shield's TiC rate is the only independent reference.
 
 **Why:** A median built from 1–10 claims can be moved by one unusual case, and hospitals report any count from 1 to 10 as the text "1 through 10," so the real count is unknown.
 
-**Impact:** Validation for Blue Shield HMO/PPO depends on the TiC files (see AC-1 below). These medians were viewed before AC-1 was written, so AC-1 keeps Stephen's thresholds unchanged instead of setting them after seeing data. Anthem's text needs inspecting before Anthem can be used.
+**Impact:** Validation for Blue Shield HMO/PPO depends on the TiC files (see AC-1 below). These medians were viewed before AC-1 was written, so AC-1 keeps the reviewer's thresholds unchanged instead of setting them after seeing data. Anthem's text needs inspecting before Anthem can be used.
 
 ## 2026-11-03 — Validation scope for the first pass
 
 **Assumption:** Rates parsed from algorithm text are checked against an independent source before they count as DRG case rates (tier 1). If TiC validation is feasible, the prototype waits for it; if not, the prototype shows the parsed rates labeled "not yet verified."
 
-**Why:** Stephen's plan (10/28) makes validation the gate for tier 1, and TiC is the only reference available for Blue Shield HMO/PPO (entry above). A size check showed a targeted TiC approach is feasible (next entry).
+**Why:** The reviewer's plan (10/28) makes validation the gate for tier 1, and TiC is the only reference available for Blue Shield HMO/PPO (entry above). A size check showed a targeted TiC approach is feasible (next entry).
 
 **Impact:** The prototype is delayed by however long validation takes. Accepted trade-off: the Sutter cells will carry an actual validation result instead of a placeholder label.
 
@@ -256,7 +256,7 @@ campus houses the birth center.
 
 **Why:** A California hospital's Blue Shield contract should not be in another state's Blue network file. Downloading all 1.67 TB is impractical; reading each file's provider list and then only the chosen networks' rates is not.
 
-**Impact:** Validation streams only the networks chosen in AC-1. The download links in the index are signed and expire on 2026-12-21; after that, use the next monthly index. The shared tax ID is evidence, not proof, that both hospitals' Blue Shield rows come from one Sutter system contract (Stephen's step 5).
+**Impact:** Validation streams only the networks chosen in AC-1. The download links in the index are signed and expire on 2026-12-21; after that, use the next monthly index. The shared tax ID is evidence, not proof, that both hospitals' Blue Shield rows come from one Sutter system contract (the reviewer's step 5).
 
 ## 2026-11-08 — Algorithm-text case rates are a staging tier (revises 2026-10-25)
 
@@ -264,17 +264,17 @@ campus houses the birth center.
 
 **Assumption:** A rate parsed from algorithm text gets `rate_source = algorithm_text_parsed` and is shown as "not yet verified." It moves into tier 1 only after it passes AC-1. Each such rate also carries `drg_assignment` and `comparability`, plus the raw algorithm text, file name, `last_updated_on`, row id and a hash of the matched text.
 
-**Why:** Stephen's recommendation (10/28): moving these rates into tier 1 early would make every comparison trust an unchecked parse, while keeping them separate forever would special-case Sutter everywhere.
+**Why:** The reviewer's recommendation (10/28): moving these rates into tier 1 early would make every comparison trust an unchecked parse, while keeping them separate forever would special-case Sutter everywhere.
 
 **Impact:** "Not yet verified" does not mean unknown. If validation fails or is inconclusive, the parsed rate still appears in the comparison, with that label.
 
 ## 2026-11-08 — DRG mapping confirmed (refines 2026-10-26)
 
-**What I found:** Stephen confirmed the core mapping: "C-Section" covers MS-DRG 783–788 and "Normal Vaginal Delivery" covers 805–807 (vaginal delivery without sterilization or D&C), valid for the FY2019 and later grouper.
+**What I found:** The reviewer confirmed the core mapping: "C-Section" covers MS-DRG 783–788 and "Normal Vaginal Delivery" covers 805–807 (vaginal delivery without sterilization or D&C), valid for the FY2019 and later grouper.
 
 **Assumption:** 768 and 796–798 (vaginal delivery with another O.R. procedure, or with sterilization or D&C) use the vaginal rate only when the text names no separate rate; they are tagged `inferred`, counted separately, and do not affect validation. 794–795 (newborn) are never covered by a delivery rate. If the contract text names a stop-loss threshold and a percent-of-charges reversion, both are captured; if not, the MCC rows (783, 786, 805) are marked `outlier_exposed`. Output is stamped with the MS-DRG grouper version (not yet confirmed; see Open questions).
 
-**Why:** These are Stephen's rules (10/28).
+**Why:** These are the reviewer's rules (10/28).
 
 **Impact:** `drg_assignment = analyst_mapping_v1` on every Sutter row, including DRG 807, because the same contract text appears on every DRG row.
 
@@ -286,12 +286,12 @@ campus houses the birth center.
 - Scope: CPMC Van Ness and Alta Bates, Blue Shield HMO/PPO, `analyst_mapping_v1`. Rows that decide the result: MS-DRG 783–788 (C-section rate) and 805–807 (vaginal rate). 768 and 796–798 are reported but don't decide it.
 - Reference: Blue Shield of California's TiC negotiated rate for the same facility NPI and MS-DRG.
 - Network matching: Sutter's "Blue Shield HMO/PPO" is matched to Blue Shield of California's general commercial HMO and PPO networks: no employer or organization name in the network name, and excluding IFP, FEP, Medicare/Med Supp, CCSF, EPO and ancillary networks. Networks are chosen by name, never by rate. Sample, chosen before viewing any rates: `1251_HMO POS 2014`, `1013_Commercial HMO`, `1120_PPO`, `1116_PPO`.
-- Tolerance: a rate passes when it is within 5% of the reference or within $500, whichever is wider (Stephen's thresholds, unchanged).
+- Tolerance: a rate passes when it is within 5% of the reference or within $500, whichever is wider (the reviewer's thresholds, unchanged).
 - MCC rows (783, 786, 805): a reference above the parsed rate is `outlier_exposed` and excluded only if the contract text names a stop-loss provision; otherwise it is a failure.
-- Outcomes: (a) the sampled networks agree with each other and with the parsed rate, within tolerance, on every deciding row at both hospitals: pass, and the rates move into tier 1. (b) They agree with each other but not with the parsed rate: fail, logged as a finding and reported to Stephen. (c) They disagree with each other, or Sutter is missing from them: inconclusive. In (b) and (c) the parsed rates stay, labeled "not yet verified."
+- Outcomes: (a) the sampled networks agree with each other and with the parsed rate, within tolerance, on every deciding row at both hospitals: pass, and the rates move into tier 1. (b) They agree with each other but not with the parsed rate: fail, logged as a finding and reported to the reviewer. (c) They disagree with each other, or Sutter is missing from them: inconclusive. In (b) and (c) the parsed rates stay, labeled "not yet verified."
 - Record per row: network, reference value, difference in dollars and percent, verdict, Sutter file `last_updated_on` and TiC file date. Each run is dated and named "AC-1 v1."
 
-**Why:** Stephen's AC-1 (10/28), adapted to the data. Matching networks by name rather than by which rate agrees keeps the check from passing by construction. The sample covers two HMO and two PPO networks, so a 3–1 split is still informative.
+**Why:** The reviewer's AC-1 (10/28), adapted to the data. Matching networks by name rather than by which rate agrees keeps the check from passing by construction. The sample covers two HMO and two PPO networks, so a 3–1 split is still informative.
 
 **Impact:** The TiC extraction runs only on the four sampled networks. Its result decides whether Sutter's Blue Shield HMO/PPO cells are tier 1 or "not yet verified" in the prototype.
 
@@ -319,7 +319,7 @@ Per-row verdicts against `analyst_mapping_v1` (difference = TiC − parsed; perc
 
 Result: outcome (b), FAIL. The sampled networks agree with each other but not with the parsed rate on six rows that decide the result (784, 787 and 806 at both hospitals).
 
-**Assumption:** Per AC-1 v1, Sutter's parsed Blue Shield HMO/PPO rates stay labeled "not yet verified," and this result is reported to Stephen. How to respond (a revised mapping, what the prototype shows) is a separate decision, logged when it's made.
+**Assumption:** Per AC-1 v1, Sutter's parsed Blue Shield HMO/PPO rates stay labeled "not yet verified," and this result is reported to the reviewer. How to respond (a revised mapping, what the prototype shows) is a separate decision, logged when it's made.
 
 **Why:** The rule was committed before any TiC rate was viewed (`08cedd7`), so its result is recorded as written, before deciding what to change.
 
@@ -330,14 +330,14 @@ Result: outcome (b), FAIL. The sampled networks agree with each other but not wi
 **What I found:** AC-1 v1 failed (entry above). Blue Shield's TiC files contain exactly the four parsed rates, four separately chosen networks agree to the dollar, and Sutter's NPIs and tax ID match. So the extraction and the comparison hold, and the failure comes from the DRG mapping. Sutter's own Blue Shield HMO/PPO medians (counts "1 through 10") sit at 0.9684 of Blue Shield's tiered rate on 11 of 15 rows, which supports the TiC structure from the hospital's side.
 
 **Assumption:**
-- Mapping v2 (`analyst_mapping_v2`), Sutter Blue Shield HMO/PPO only: MS-DRG 807 → vaginal rate; 785, 788, 805, 806 → C-section rate; 768, 783, 784, 786, 787, 796–798 → the third rate (54,209 at CPMC Van Ness, 59,798 at Alta Bates). Source: Blue Shield's TiC files, supported by Sutter's medians. Because v2 came from the TiC files, those files can't also validate it; independent confirmation (from Stephen or Sutter) is still pending.
+- Mapping v2 (`analyst_mapping_v2`), Sutter Blue Shield HMO/PPO only: MS-DRG 807 → vaginal rate; 785, 788, 805, 806 → C-section rate; 768, 783, 784, 786, 787, 796–798 → the third rate (54,209 at CPMC Van Ness, 59,798 at Alta Bates). Source: Blue Shield's TiC files, supported by Sutter's medians. Because v2 came from the TiC files, those files can't also validate it; independent confirmation (from the reviewer or Sutter) is still pending.
 - AC-1 v2, decided after seeing the v1 results: a row is accepted when Blue Shield's TiC rate exactly matches the rate parsed from Sutter's text. For Blue Shield HMO/PPO that is 807 and 788 at both hospitals (785 also matches but is a sterilization DRG). In the prototype these show as "matches Blue Shield's published rate."
 - Complicated deliveries for Blue Shield HMO/PPO are shown from the TiC files with `rate_source = tic_negotiated`, labeled as Blue Shield's published rate, never presented as the hospital's.
 - Other payers (no TiC file checked): show only uncomplicated vaginal (807) and C-section (788) from their contract text, labeled "not yet verified." Cells for deliveries with complications say the rate isn't published, because Blue Shield's data shows complications can change which rate applies.
 
-**Why:** v1's all-or-nothing rule correctly flagged the mapping, but the rows that matched exactly are the two a typical patient compares first. Showing them as matched, and everything else with its source stated, follows Stephen's rule to always say which number is which. Recording that v2 was decided after the v1 results keeps the pre-registration honest.
+**Why:** v1's all-or-nothing rule correctly flagged the mapping, but the rows that matched exactly are the two a typical patient compares first. Showing them as matched, and everything else with its source stated, follows the reviewer's rule to always say which number is which. Recording that v2 was decided after the v1 results keeps the pre-registration honest.
 
-**Impact:** The prototype can show uncomplicated vaginal and C-section rates for Blue Shield HMO/PPO at both Sutter hospitals as matched. The page also needs to say that complications can raise the price, for a vaginal delivery up to the C-section rate. To ask Stephen: where the third rate comes from, whether per-row acceptance is acceptable, and whether TiC rates can be shown where the hospital's file doesn't publish them.
+**Impact:** The prototype can show uncomplicated vaginal and C-section rates for Blue Shield HMO/PPO at both Sutter hospitals as matched. The page also needs to say that complications can raise the price, for a vaginal delivery up to the C-section rate. To ask the reviewer: where the third rate comes from, whether per-row acceptance is acceptable, and whether TiC rates can be shown where the hospital's file doesn't publish them.
 
 ## 2026-11-09 — Prototype plans, hospitals and cell rules
 
@@ -353,7 +353,7 @@ Result: outcome (b), FAIL. The sampled networks agree with each other but not wi
 
 **Why:** Each plan is chosen for evidence in our own data: Blue Shield for validation, SF Health Plan for coverage of the anchor hospital. A reconstructed Medi-Cal estimate would rest on an unpublished assumption (that the managed-care plan pays exactly the state formula) and on a severity level a patient can't know in advance. Wording for Kaiser states what the file shows, not a network rule we haven't checked.
 
-**Impact:** 2 of 8 Medi-Cal cells and 4 of 8 Blue Shield cells carry a dollar figure; the rest state why there isn't one. Before building: confirm what ZSFG's $4,502.77 per diem covers (whole stay = tier 2; labor and delivery room only = partial approximation, tier 3), which of ZSFG's two SF Health Plan entries to use, and a citable source for expected length of stay. Ask Stephen whether a state-formula estimate for Medi-Cal is worth adding.
+**Impact:** 2 of 8 Medi-Cal cells and 4 of 8 Blue Shield cells carry a dollar figure; the rest state why there isn't one. Before building: confirm what ZSFG's $4,502.77 per diem covers (whole stay = tier 2; labor and delivery room only = partial approximation, tier 3), which of ZSFG's two SF Health Plan entries to use, and a citable source for expected length of stay. Ask the reviewer whether a state-formula estimate for Medi-Cal is worth adding.
 
 ## 2026-11-09 — SF Health Plan at ZSFG: per diem scope, payer entry and length of stay
 
@@ -375,7 +375,7 @@ Result: outcome (b), FAIL. The sampled networks agree with each other but not wi
 - Where a cell's source row has a median, it is shown on a smaller line with its count band, e.g. "median paid $20,791 (few: 1–10 claims)." No median is shown when the count is "0" or blank.
 - The Blue Shield check is dated: "matches Blue Shield's published rate (Nov 2026 file)."
 
-**Why:** Stephen's brief asks for the fallback tier on every cell, the median beside the negotiated amount where it exists, and the count as none/few/many. Medians from 1–10 claims are thin, so they're shown smaller and labeled with the count rather than hidden. Identical situations get identical wording.
+**Why:** The reviewer's brief asks for the fallback tier on every cell, the median beside the negotiated amount where it exists, and the count as none/few/many. Medians from 1–10 claims are thin, so they're shown smaller and labeled with the count rather than hidden. Identical situations get identical wording.
 
 **Impact:** CPMC Van Ness's C-section median ($26,483) is about 80% of the case rate, likely because of the lesser-of-charges term; the "Up to" note covers it. No amounts change.
 
@@ -414,7 +414,7 @@ Result: outcome (b), FAIL. The sampled networks agree with each other but not wi
   whether other vaginal-delivery MS-DRGs (768, 796–798) should count, and the
   Medi-Cal APR-DRG version for the current fiscal year.
 - ZSFG has maternity component lines (C-section time, labor per hour,
-  L&D room per diem) beyond "HC Non C-Section Procedures." Ask Stephen whether
+  L&D room per diem) beyond "HC Non C-Section Procedures." Ask the reviewer whether
   these were excluded on purpose.
 - Kaiser SF reports version 3.0.1, but the CMS repo shows 3.0.0 as latest.
   Check the repo's tags/releases for a 3.0.1 before deciding whether the file
@@ -424,9 +424,9 @@ Result: outcome (b), FAIL. The sampled networks agree with each other but not wi
   (2026-12-06); still decide which fallback tier this is and the length of stay.
 - Aetna (CPMC) lists Normal Newborn-Case Rate = 20,635, identical to its
   Normal Vaginal Delivery rate; United (Alta Bates) prices newborns at a
-  2,844 per diem. Ask Stephen whether this looks like a data-entry copy.
+  2,844 per diem. Ask the reviewer whether this looks like a data-entry copy.
 - Blue Shield pays a third delivery rate (54,209 at CPMC Van Ness, 59,798 at Alta Bates) that is not
   in Sutter's published text. Find its source (possibly the "MSDRG Base Rate: Fee Schedule" term,
-  though it's identical across 8 DRGs). Ask Stephen.
+  though it's identical across 8 DRGs). Ask the reviewer.
 - Blue Shield's medians in Sutter's files sit at 0.9684 of the contracted rate on most delivery rows.
   Find out what the 3.16% gap is (e.g. a payment adjustment) before using medians anywhere.

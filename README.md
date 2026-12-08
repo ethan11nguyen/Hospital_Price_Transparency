@@ -17,9 +17,10 @@ is how I got there and how far each number can be trusted.
 | `src/build_db.py` | Builds one DuckDB database from all four files: 1,099,171 charge rows |
 | `src/tic_sutter_rates.py` | Pulls an insurer's own published rates (Transparency in Coverage) for a cross-check |
 | `src/build_prototype.py` | Builds the comparison table, one cell per hospital × plan × delivery type |
+| `src/dq_checks.py` | Runs 26 data-quality checks on one hospital's file (read-only SQL) and writes the numbers with the query beside each |
 | `docs/prototype_delivery.md` | **The result:** the comparison, with a tier and file date on every cell |
 | `docs/ASSUMPTIONS.md` | Every decision that could have gone another way, dated, including the ones I got wrong |
-| `docs/data_quality/` | What each hospital's file contains, checked against the CMS data dictionary (ZSFG done; the other three in progress) |
+| `docs/data_quality/` | What each hospital's file contains, checked against the CMS data dictionary, one report per hospital |
 | `docs/CONCEPTS.md` | Plain-language notes on the domain (DRGs, case rates, per diems, tall vs. wide) |
 
 ## Data
@@ -48,7 +49,8 @@ between 18 and 110 days apart, and was byte-identical both times.
    that isn't a number.
 2. **Describe before using.** For each file: which code types and payers it has, whether it
    publishes a cash discount, how many rows have a median paid amount and how many claims are behind
-   it, and where the file departs from the CMS definitions.
+   it, and where the file departs from the CMS definitions. The checks run as one command per
+   hospital (`src/dq_checks.py`).
 3. **Write the assumption down, then test it.** The key assumption (which billing codes a text-only
    rate applies to) got a pass/fail rule, with tolerances set by the project's reviewer, that was
    committed before I looked at the data that would test it. (The commit history timestamps
@@ -91,8 +93,8 @@ amount.
 ZSFG's "maximum negotiated rate" column equals the true maximum on 16 of 14,320 rows (it holds the
 list price); ZSFG stores 71 revenue codes both with and without a leading zero; CPMC's Medi-Cal rows
 point to Washington State's Medicaid site, where Alta Bates's identical rows point to California's;
-three of the four files publish no cash discount.
-Data-quality reports for Kaiser and the two Sutter hospitals are in progress.
+three of the four files publish no cash discount; Kaiser's file puts 40,071 median amounts beside a
+claim count of 0, which the CMS rules say not to do.
 
 ## What the data can and can't answer
 
@@ -116,6 +118,7 @@ Requires conda. From the project root:
     python src/build_db.py            # builds data/processed/mrf.duckdb from the raw files
     python src/tic_sutter_rates.py    # insurer rates; slow (~3 h), needs internet; links expire 2026-12-21
     python src/build_prototype.py     # writes docs/prototype_delivery.md
+    python src/dq_checks.py kaiser    # data-quality numbers for one hospital (zsfg, kaiser, cpmc, altabates)
 
 Hospitals republish their files, so a fresh download may not match mine; compare MD5 hashes with
 the ones in `docs/ASSUMPTIONS.md`.
